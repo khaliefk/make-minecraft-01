@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skyflip Isles — a voxel sandbox where gravity turns over</title>
+<meta name="description" content="Skyflip Isles: mine and build across floating islands. Every forty seconds gravity flips and you fall up onto the islands' undersides.">
+<link rel="stylesheet" href="./src/style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<canvas id="scene" aria-label="Skyflip Isles: a voxel world of floating islands. Mine blocks, build, and gather skycrystals."></canvas>
+
+<div id="hud" class="hidden" aria-hidden="true">
+  <div class="hud-top-left">
+    <div class="brand">SKYFLIP <span>ISLES</span></div>
+    <div class="goal">GOAL · GATHER <b>10 SKYCRYSTALS</b> FROM THE ISLAND UNDERSIDES</div>
+    <div class="stat-row">
+      <div class="stat crystal-stat"><i class="gem-icon"></i><span id="hud-crystals">0</span><small>/10</small></div>
+      <div class="stat"><small>SCORE</small><span id="hud-score">0</span></div>
+      <div class="stat"><small>MINED</small><span id="hud-mined">0</span></div>
+    </div>
+  </div>
+
+  <div class="hud-top-right">
+    <div id="hud-flip-panel" class="flip-panel">
+      <div class="flip-head"><span id="hud-flip-label">GRAVITY DOWN</span><span class="arrow" id="hud-flip-arrow">↓</span></div>
+      <div class="flip-timer"><small id="hud-flip-caption">NEXT FLIP</small><span id="hud-timer">0:40</span></div>
+      <div class="flip-bar"><i id="hud-flip-bar"></i></div>
+      <div class="flip-note" id="hud-flip-note">FALL UP ONTO THE ISLANDS</div>
+    </div>
+  </div>
+
+  <div class="hud-bottom-left">
+    <div class="vigor"><small>VIGOR</small><div class="vigor-bar"><i id="hud-health-fill"></i></div><span id="hud-health-num">100</span></div>
+    <div class="shelter" id="hud-shelter">OPEN SKY</div>
+  </div>
+
+  <div class="hotbar" id="hud-hotbar"></div>
+
+  <div class="crosshair" id="hud-crosshair">
+    <i class="ch tl"></i><i class="ch tr"></i><i class="ch bl"></i><i class="ch br"></i><i class="ch dot"></i>
+    <div class="mine-ring" id="hud-mine"></div>
+  </div>
+  <div class="toast" id="hud-toast"></div>
+  <div class="hint" id="hud-hint">CLICK TO CAPTURE MOUSE · ESC TO PAUSE · M TO MUTE</div>
+</div>
+
+<div class="screen" id="screen-title">
+  <div class="title-wrap">
+    <div class="eyebrow">A VOXEL SANDBOX WITH A TURNING SKY</div>
+    <h1 class="logo">SKYFLIP<span>ISLES</span></h1>
+    <p class="tagline">Mine the ground. Build on the clouds. When the sky turns over, so do you.</p>
+    <div class="title-cols">
+      <div class="title-card">
+        <h2>THE TWIST</h2>
+        <p>Every <b>40 seconds</b> gravity reverses. A five-second warning counts you down, then you fall <b>up</b> onto the undersides of the floating isles. Only from below can you reach the <b>skycrystals</b>.</p>
+        <p>Dig out <b>flipstone</b> to flip gravity on demand — your way back down, or your way up early.</p>
+      </div>
+      <div class="title-card controls-card">
+        <h2>HOW TO PLAY</h2>
+        <ul>
+          <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move <kbd>SPACE</kbd> jump <kbd>SHIFT</kbd> sprint</li>
+          <li><kbd>MOUSE</kbd> look <kbd>LMB</kbd> mine <kbd>RMB</kbd> place</li>
+          <li><kbd>1</kbd>–<kbd>7</kbd> or <kbd>WHEEL</kbd> pick a block</li>
+          <li><kbd>M</kbd> mute <kbd>ESC</kbd> pause</li>
+        </ul>
+        <p class="goal-line">Gather <b>10 skycrystals</b> from island undersides to claim the isles. Fall into the void and you lose everything you carry.</p>
+      </div>
+    </div>
+    <button class="big-button" id="btn-start"><span>ENTER THE ISLES</span><small>CLICK TO BEGIN</small></button>
+    <div class="seedline">SEED <span>SKYFLIP-1979</span> · ONE WORLD, EVERY LOAD · BEST PLAYED FULLSCREEN</div>
+  </div>
+</div>
+
+<div class="screen hidden" id="screen-pause">
+  <div class="panel-screen">
+    <div class="eyebrow">THE ISLES WAIT</div>
+    <h2 class="screen-title">PAUSED</h2>
+    <p class="screen-copy">Your flip timer is frozen. Step back in when you are ready.</p>
+    <div class="screen-stats" id="pause-stats"></div>
+    <div class="button-row">
+      <button class="big-button small" id="btn-resume"><span>RESUME</span></button>
+      <button class="ghost-button" id="btn-pause-restart">RESTART RUN</button>
+    </div>
+  </div>
+</div>
+
+<div class="screen hidden" id="screen-win">
+  <div class="panel-screen win">
+    <div class="eyebrow">TEN CRYSTALS · THE SKY IS YOURS</div>
+    <h2 class="screen-title">ISLES CLAIMED</h2>
+    <p class="screen-copy">You read the turning sky and stripped the undersides bare. Not many keep their footing.</p>
+    <div class="screen-stats" id="win-stats"></div>
+    <button class="big-button small" id="btn-restart-win"><span>SAIL AGAIN</span><small>NEW RUN, SAME WORLD</small></button>
+  </div>
+</div>
+
+<div class="screen hidden" id="screen-lose">
+  <div class="panel-screen lose">
+    <div class="eyebrow" id="lose-eyebrow">THE SKY TOOK YOU</div>
+    <h2 class="screen-title" id="lose-title">LOST TO THE VOID</h2>
+    <p class="screen-copy" id="lose-copy">You fell past the edge of the world with the crystals still out there.</p>
+    <div class="screen-stats" id="lose-stats"></div>
+    <button class="big-button small" id="btn-restart-lose"><span>TRY AGAIN</span><small>PRESS R</small></button>
+  </div>
+</div>
+
+<div id="boot" class="boot">BUILDING THE ISLES…</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

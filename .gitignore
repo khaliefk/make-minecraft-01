@@ -1,0 +1,7 @@
+# The hand-in build output (game/ and screenshots/ are copied here by main.ts).
+out/
+
+# Local tooling noise.
+node_modules/
+*.log
+.DS_Store

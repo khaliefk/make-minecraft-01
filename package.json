@@ -1,0 +1,8 @@
+{
+  "name": "skyflip-isles",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Skyflip Isles: a browser voxel sandbox where gravity flips every forty seconds.",
+  "license": "MIT"
+}
